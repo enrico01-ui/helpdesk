@@ -1,0 +1,42 @@
+// use prisma-8
+enum TicketStatus {
+  OPEN
+  WORKING
+  DONE
+}
+
+model User {
+  id        Int                @id @default(autoincrement())
+  email     String             @unique
+  username  String?
+  name      String?
+  tickets   Ticket[]
+  comments  Comment[]
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Ticket {
+  id          Int          @id @default(autoincrement())
+  customerId  Int
+  customer    User         @relation(fields: [customerId], references: [id])
+  title       String
+  description String
+  status      TicketStatus
+  comments    Comment[]
+  createdAt   DateTime     @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now()) @onCreate(now())
+}
