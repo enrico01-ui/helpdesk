@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:3000
+@token = tempel-token-login-di-sini
+
+### Cek server
+GET {{baseUrl}}/health
+
+### Register — biasanya 201
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "coba@example.com",
+  "password": "Password123!"
+}
+
+### Login — salin nilai token dari respons
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coba@example.com",
+  "password": "Password123!"
+}
+
+### Me — ganti @token dengan token hasil login, lalu klik Send Request
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJjb2JhQGV4YW1wbGUuY29tIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTcwMTE3MjgsImV4cCI6MTc5NzAxMjYyOH0.FmmvduNN436gv6fkbQ8dDHOi8vspdOS-7ykVX-UMm-A
+
+### Me tanpa token — harus 401
+GET {{baseUrl}}/api/auth/me
+
+### Register dengan input tidak valid — harus 400
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "bukan-email",
+  "password": "123"
+}

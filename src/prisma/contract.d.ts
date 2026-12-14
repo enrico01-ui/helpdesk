@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'63f363e106531579f08edac6aac10815c074f848b4b61b3100307d240afb8c84'>;
+  StorageHashBase<'bcf6b31ac515b694f34399d8626f778d3acd94a93b2a6a88a80520c7957573d6'>;
 export type ExecutionHash =
   ExecutionHashBase<'34bbc6232b8564a07d47e456afa07dcb08cdf5ceceaa4968cd21fc3995a43186'>;
 export type ProfileHash =
@@ -279,6 +279,9 @@ type FieldTypeOverrides = {
           readonly input: 'OPEN' | 'WORKING' | 'DONE';
         };
       };
+      readonly User: {
+        readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
+      };
     };
   };
 };
@@ -305,6 +308,9 @@ type ColumnTypeOverrides = {
         readonly output: 'OPEN' | 'WORKING' | 'DONE';
         readonly input: 'OPEN' | 'WORKING' | 'DONE';
       };
+    };
+    readonly User: {
+      readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
     };
   };
 };
@@ -351,6 +357,8 @@ export namespace Models {
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
+    passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
+    role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
     comments: public_Comment[];
@@ -582,6 +590,22 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly passwordHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'USER'>;
+                  };
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -603,6 +627,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly Role: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['USER', 'ADMIN'];
+            };
             readonly TicketStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['OPEN', 'WORKING', 'DONE'];
@@ -785,6 +813,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly passwordHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly role: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -830,6 +866,8 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
+                readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly username: { readonly column: 'username' };
               };
@@ -837,6 +875,13 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly Role: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'USER'; readonly value: 'USER' },
+              { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+            ];
+          };
           readonly TicketStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -847,6 +892,10 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly Role: readonly [
+            { readonly name: 'USER'; readonly value: 'USER' },
+            { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+          ];
           readonly TicketStatus: readonly [
             { readonly name: 'OPEN'; readonly value: 'OPEN' },
             { readonly name: 'WORKING'; readonly value: 'WORKING' },

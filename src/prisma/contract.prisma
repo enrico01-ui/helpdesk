@@ -5,11 +5,18 @@ enum TicketStatus {
   DONE
 }
 
+enum Role{
+  USER
+  ADMIN
+}
+
 model User {
   id        Int                @id @default(autoincrement())
   email     String             @unique
   username  String?
   name      String?
+  passwordHash  String
+  role      Role               @default(USER)
   tickets   Ticket[]
   comments  Comment[]
   createdAt DateTime           @default(now()) @onCreate(now())
